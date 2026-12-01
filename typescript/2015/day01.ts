@@ -157,8 +157,8 @@ const arg = process.argv[2];
 
 if (!arg) {
   console.error('Usage:');
-  console.error('  npx ts-node reader.ts <filename>  (Read a file)');
-  console.error('  npx ts-node reader.ts --test       (Run unit tests)');
+  console.error('  tsx day01.ts <filename>  (Read a file)');
+  console.error('  tsx day01.ts --test       (Run unit tests)');
   process.exit(1);
 }
 
