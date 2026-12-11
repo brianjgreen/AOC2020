@@ -3,6 +3,7 @@
 #include <fstream>
 #include <iostream>
 #include <print>
+#include <ranges> // Added for zip and iota
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -19,10 +20,13 @@
 long long calculate_distance(std::string_view instructions) {
     const std::string_view reference = "roygbv";
     long long total_distance = 0;
-    char current_char = 'r'; // Always start at 'r'
 
-    for (char next_char : instructions) {
-        // Find indices in the reference string
+    // Use zip + iota to mimic enumerate.
+    // This allows us to determine the "previous" character using the index i.
+    for (auto [i, next_char] : std::views::zip(std::views::iota(0), instructions)) {
+        // If i is 0, we start at 'r'. Otherwise, we start at the previous char in the string.
+        char current_char = (i == 0) ? 'r' : instructions[i - 1];
+
         int start_idx = static_cast<int>(reference.find(current_char));
         int finish_idx = static_cast<int>(reference.find(next_char));
 
@@ -30,13 +34,11 @@ long long calculate_distance(std::string_view instructions) {
 
         int diff = finish_idx - start_idx;
         
-        // The TypeScript logic: if diff <= 0, add 6 to wrap around the circle
         if (diff <= 0) {
             diff += 6;
         }
         
         total_distance += diff;
-        current_char = next_char;
     }
     return total_distance;
 }
@@ -46,7 +48,6 @@ std::expected<std::string, std::string> read_file(const std::string& filename) {
     std::ifstream file(filename);
     if (!file) return std::unexpected("Could not open file: " + filename);
     
-    // Read entire file into string
     return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 }
 
@@ -62,7 +63,6 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // Remove trailing whitespace/newlines to match TS .trim()
     std::string input = *file_res;
     while (!input.empty() && std::isspace(input.back())) {
         input.pop_back();
@@ -72,7 +72,6 @@ int main(int argc, char* argv[]) {
     std::println("part 1: {}", calculate_distance(input));
 
     // --- Part 2 ---
-    // To maximize distance, we group characters in the order: r -> v -> b -> g -> y -> o
     const std::string_view optimal_order = "rvbgyo";
     std::unordered_map<char, int> counts;
     for (char c : input) {

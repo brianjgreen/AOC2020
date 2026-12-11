@@ -3,6 +3,7 @@
 #include <fstream>
 #include <iostream>
 #include <print>
+#include <ranges>    // Required for zip and iota
 #include <string>
 #include <optional>
 
@@ -33,11 +34,14 @@ void solve_day01(const std::string& filename) {
     int floor = 0;
     std::optional<size_t> basement_pos;
 
-    // Manually tracking the index since std::views::enumerate is unavailable
-    // Using size_t to avoid signed/unsigned comparison warnings
-    for (size_t i = 0; i < instructions.size(); ++i) {
-        char move = instructions[i];
-        
+    /**
+     * C++23 Compatibility for 'enumerate':
+     * std::views::iota(1u) generates a sequence: 1, 2, 3, ...
+     * std::views::zip pairs that sequence with the characters in instructions.
+     * 
+     * result: (1, char[0]), (2, char[1]), (3, char[2])...
+     */
+    for (auto [position, move] : std::views::zip(std::views::iota(1u), instructions)) {
         if (move == '(') {
             floor++;
         } else if (move == ')') {
@@ -45,7 +49,7 @@ void solve_day01(const std::string& filename) {
         }
 
         if (!basement_pos && floor == -1) {
-            basement_pos = i + 1; // Position is 1-based
+            basement_pos = position; // position is already 1-based from iota(1u)
         }
     }
 

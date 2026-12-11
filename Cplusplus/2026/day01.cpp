@@ -2,14 +2,13 @@
 #include <expected>
 #include <filesystem>
 #include <fstream>
-#include <iostream> // Required for std::cerr
-#include <print>     // Required for std::println
+#include <iostream> 
+#include <print>     
 #include <ranges>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
-// Use a type alias for clarity
 using FreqMap = std::unordered_map<long long, int>;
 using FileResult = std::expected<FreqMap, std::string>;
 
@@ -47,28 +46,26 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // FIX: We manually create the vector without 'const' in the pair.
-    // This allows std::ranges::sort to actually move the elements.
     std::vector<std::pair<long long, int>> sortedNumbers;
     sortedNumbers.reserve(frequencyMap.size());
     for (const auto& [val, count] : frequencyMap) {
         sortedNumbers.emplace_back(val, count);
     }
 
-    // Sort by frequency in descending order using a projection.
     std::ranges::sort(sortedNumbers, std::ranges::greater{}, &std::pair<long long, int>::second);
 
-    // Part 1: Top 3
+    // Part 1: Top 3 
+    // Using zip + iota to mimic enumerate
     long long part1Result = 1;
-    for (int i = 0; i < 3; ++i) {
-        part1Result *= sortedNumbers[i].first;
+    for (auto [i, pair] : std::views::zip(std::views::iota(0), sortedNumbers | std::views::take(3))) {
+        part1Result *= pair.first;
     }
 
     // Part 2: Bottom 3
+    // Using zip + iota + reverse to mimic enumerate on the end of the list
     long long part2Result = 1;
-    int n = sortedNumbers.size();
-    for (int i = n - 1; i >= n - 3; --i) {
-        part2Result *= sortedNumbers[i].first;
+    for (auto [i, pair] : std::views::zip(std::views::iota(0), sortedNumbers | std::views::reverse | std::views::take(3))) {
+        part2Result *= pair.first;
     }
 
     std::println("part 1: {}", part1Result);
